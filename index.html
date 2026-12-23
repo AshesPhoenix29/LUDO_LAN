@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ludo LAN</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="setup" class="card">
+    <h1>Ludo</h1>
+    <input id="name" placeholder="Your name" maxlength="12" autocomplete="nickname">
+    <button id="create">Create room</button>
+    <div class="row">
+      <input id="code" placeholder="CODE" maxlength="4" autocapitalize="characters" autocomplete="off">
+      <button id="join">Join</button>
+    </div>
+    <p id="error"></p>
+    <details id="local">
+      <summary>Play on this device</summary>
+      <div class="row"><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button></div>
+    </details>
+  </div>
+
+  <div id="lobby" class="card" hidden>
+    <p>Room code</p>
+    <h1 id="roomCode"></h1>
+    <p class="hint">Friends on the same Wi-Fi can join with this code</p>
+    <ul id="names"></ul>
+    <button id="start">Start game</button>
+    <p id="wait">Waiting for the host to start…</p>
+  </div>
+
+  <main id="game" hidden>
+    <div id="board"></div>
+    <div id="panel">
+      <p id="me"></p>
+      <p id="status"></p>
+      <p id="note"></p>
+      <button id="dice" aria-label="Roll dice">🎲</button>
+      <div class="row"><button id="restart">New game</button><button id="leave">Leave</button></div>
+    </div>
+  </main>
+
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
