@@ -4,7 +4,7 @@ export const COLORS = ['red', 'green', 'yellow', 'blue'];
 export const START = { red: 0, green: 13, yellow: 26, blue: 39 }; // absolute track index of each start square
 export const SAFE = new Set([0, 8, 13, 21, 26, 34, 39, 47]);   // start squares + star squares
 export const HOME = 56;
-const SEATS = { 2: ['red', 'yellow'], 3: ['red', 'green', 'yellow'], 4: COLORS };
+export const SEATS = { 2: ['red', 'yellow'], 3: ['red', 'green', 'yellow'], 4: COLORS };
 
 export const abs = (color, p) => (START[color] + p) % 52;
 export const current = s => s.players[s.turn];
@@ -14,9 +14,15 @@ export function newGame(n) {
   return {
     players,
     tokens: Object.fromEntries(players.map(c => [c, [-1, -1, -1, -1]])),
-    turn: 0, dice: null, lastRoll: null, sixes: 0, winner: null, note: '',
+    turn: 0, dice: null, lastRoll: null, rollId: 0, sixes: 0, winner: null, note: '',
+    stats: Object.fromEntries(players.map(c => [c, { sixes: 0, captures: 0 }])),
+    startedAt: Date.now(), endedAt: null,
   };
 }
+
+// Standings: most progress first (finished tokens count most).
+export const ranking = s => [...s.players].sort((a, b) => progress(s, b) - progress(s, a));
+const progress = (s, c) => s.tokens[c].reduce((t, p) => t + p + 1, 0);
 
 // Squares where an opponent has 2+ tokens: a block nobody else can land on or pass.
 function blocks(s, color) {
@@ -45,8 +51,10 @@ export function roll(s, value = 1 + Math.floor(Math.random() * 6)) {
   s = structuredClone(s);
   const c = current(s);
   s.dice = s.lastRoll = value;
+  s.rollId++;
   s.note = '';
   s.sixes = value === 6 ? s.sixes + 1 : 0;
+  if (value === 6) s.stats[c].sixes++;
   if (s.sixes === 3) { s.note = `${c} rolled three 6s, turn lost`; nextTurn(s); }
   else if (!legalMoves(s).length) { s.note = `${c} rolled ${value}, no moves`; nextTurn(s); }
   return s;
@@ -65,11 +73,11 @@ export function move(s, i) {
     const a = abs(c, t[i]);
     for (const o of s.players) if (o !== c)
       s.tokens[o].forEach((p, j) => {
-        if (p >= 0 && p <= 50 && abs(o, p) === a) { s.tokens[o][j] = -1; again = true; s.note = `${c} captured ${o}!`; }
+        if (p >= 0 && p <= 50 && abs(o, p) === a) { s.tokens[o][j] = -1; again = true; s.stats[c].captures++; s.note = `${c} captured ${o}!`; }
       });
   }
 
-  if (t.every(p => p === HOME)) s.winner = c;
+  if (t.every(p => p === HOME)) { s.winner = c; s.endedAt = Date.now(); }
   s.dice = null;
   if (!again) nextTurn(s);
   return s;

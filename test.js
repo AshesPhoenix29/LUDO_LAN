@@ -1,6 +1,6 @@
 // Run: node test.js
 import assert from 'node:assert/strict';
-import { newGame, roll, move, legalMoves, current } from './game.js';
+import { newGame, roll, move, legalMoves, current, ranking } from './game.js';
 
 let s = newGame(2);
 assert.deepEqual(s.players, ['red', 'yellow']);
@@ -19,6 +19,8 @@ assert.equal(s.tokens.yellow[0], 0); assert.equal(current(s), 'yellow');
 s = { ...newGame(2), turn: 1, tokens: { red: [10, -1, -1, -1], yellow: [34, -1, -1, -1] } };
 s = move(roll(s, 2), 0);
 assert.equal(s.tokens.red[0], -1); assert.equal(current(s), 'yellow'); // capture = extra turn
+assert.equal(s.stats.yellow.captures, 1);
+assert.deepEqual(ranking(s), ['yellow', 'red']);
 
 // safe square: red on abs 8 (star), yellow lands there (rel 34) -> no capture
 s = { ...newGame(2), turn: 1, tokens: { red: [8, -1, -1, -1], yellow: [32, -1, -1, -1] } };
